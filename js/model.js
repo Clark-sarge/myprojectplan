@@ -57,7 +57,8 @@
     if (!project.name || !String(project.name).trim()) errors.push('Project name is required.');
 
     if (!project.startDate || !/^\d{4}-\d{2}-\d{2}$/.test(String(project.startDate)) ||
-        isNaN(new Date(project.startDate + 'T00:00:00').getTime())) {
+        isNaN(new Date(project.startDate + 'T00:00:00').getTime()) ||
+        new Date(project.startDate + 'T00:00:00').toISOString().slice(0, 10) !== project.startDate) {
       errors.push('Project start date is required (YYYY-MM-DD).');
     }
 
@@ -156,6 +157,39 @@
     return p;
   }
 
+  function engineeringProject() {
+    var p = createProject('Engineering Capstone: Sensor-Controlled System', todayIso());
+    var define = createTask('Define requirements', { durationDays: 3 });
+    var research = createTask('Research components', { parentId: define.id, durationDays: 2 });
+    var specs = createTask('Set performance criteria', { parentId: define.id, durationDays: 1, dependsOn: [research.id] });
+    p.tasks.push(define, research, specs);
+
+    var design = createTask('Design and plan', { durationDays: 5 });
+    var schematic = createTask('Create system schematic', { parentId: design.id, durationDays: 3, dependsOn: [specs.id] });
+    var procure = createTask('Select and source components', { parentId: design.id, durationDays: 2, dependsOn: [specs.id] });
+    p.tasks.push(design, schematic, procure);
+
+    var build = createTask('Build and integrate', { durationDays: 6 });
+    var assemble = createTask('Assemble prototype', { parentId: build.id, durationDays: 3, dependsOn: [schematic.id, procure.id] });
+    var program = createTask('Program controller', { parentId: build.id, durationDays: 3, dependsOn: [assemble.id] });
+    p.tasks.push(build, assemble, program);
+
+    var verify = createTask('Test and present', { durationDays: 4 });
+    var test = createTask('Test against criteria', { parentId: verify.id, durationDays: 2, dependsOn: [program.id] });
+    var report = createTask('Document and present results', { parentId: verify.id, durationDays: 2, dependsOn: [test.id] });
+    p.tasks.push(verify, test, report);
+    return p;
+  }
+
+  function isValidProjectFile(project) {
+    return !!project && typeof project === 'object' &&
+      typeof project.name === 'string' && typeof project.startDate === 'string' &&
+      Array.isArray(project.tasks) && project.tasks.every(function (task) {
+        return task && typeof task.id === 'string' && typeof task.name === 'string' &&
+          typeof task.durationDays !== 'undefined' && Array.isArray(task.dependsOn);
+      });
+  }
+
   global.MPP = global.MPP || {};
   global.MPP.model = {
     STORAGE_KEY: STORAGE_KEY,
@@ -167,9 +201,11 @@
     childrenOf: childrenOf,
     isSummary: isSummary,
     validateProject: validateProject,
+    isValidProjectFile: isValidProjectFile,
     saveProject: saveProject,
     loadProject: loadProject,
     clearProject: clearProject,
-    sampleProject: sampleProject
+    sampleProject: sampleProject,
+    engineeringProject: engineeringProject
   };
 })(typeof window !== 'undefined' ? window : globalThis);

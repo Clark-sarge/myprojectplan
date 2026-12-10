@@ -1,0 +1,36 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import '../js/model.js';
+
+const M = globalThis.MPP.model;
+
+test('engineering capstone template passes validation and includes dependencies', () => {
+  const project = M.engineeringProject();
+  assert.deepEqual(M.validateProject(project), []);
+  assert.equal(project.name, 'Engineering Capstone: Sensor-Controlled System');
+  assert.ok(project.tasks.some(task => task.dependsOn.length > 0));
+});
+
+test('project-file validation accepts project data and rejects malformed task fields', () => {
+  const a = M.createTask('A');
+  const project = { name: 'Demo', startDate: '2026-01-05', tasks: [a] };
+  assert.equal(M.isValidProjectFile(project), true);
+  project.tasks[0].dependsOn = 'not-an-array';
+  assert.equal(M.isValidProjectFile(project), false);
+});
+
+test('index page introduces PlanBench and links to the planner', () => {
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /PlanBench/);
+  assert.match(html, /href="planner\.html"/);
+  assert.match(html, /id="how-it-works"/);
+});
+
+test('planner page offers starter projects and transparent backup controls', () => {
+  const html = fs.readFileSync(new URL('../planner.html', import.meta.url), 'utf8');
+  assert.match(html, /Engineering capstone/);
+  assert.match(html, /btn-export-project/);
+  assert.match(html, /btn-import-project/);
+  assert.match(html, /Your work stays on this device/);
+});
