@@ -308,7 +308,7 @@
     var panel = document.getElementById('error-panel');
     panel.innerHTML = '<h2>Cannot show the chart</h2><ul>' +
       list.map(function (e) { return '<li>' + escapeHtml(e) + '</li>'; }).join('') + '</ul>' +
-      '<p><a href="index.html">&#8592; Back to the build page</a></p>';
+      '<p><a href="planner.html">&#8592; Back to the planner</a></p>';
     panel.classList.remove('hidden');
   }
 

@@ -1,42 +1,53 @@
-# myProjectPlan
+# PlanBench
 
-A lightweight, browser-based app for building Gantt charts for project planning.
-No accounts, no server, no build step — everything runs locally in your browser.
+PlanBench is a lightweight project scheduling tool for learning how tasks,
+dependencies, and critical paths shape a plan. It is designed for technical
+courses, student project work, and instructors teaching project planning.
+
+It currently runs entirely in the browser: no account or server is required,
+and projects are stored in that browser's local storage. Download a JSON backup
+to move or protect your work; nothing syncs to the cloud yet.
 
 ## Features
 
-- **Build page** — list tasks, add subtasks (one level), set durations in days,
-  create finish-to-start dependencies, and set optional "earliest start" constraints.
-- **Gantt page** — a waterfall-style Gantt chart with summary bars, dependency
-  arrows, weekend shading, and a today marker, on its own page.
-- **Critical path** — the longest chain of dependent tasks is computed
-  (forward/backward pass) and highlighted in red; slack days per task are
-  shown in tooltips and the CSV export.
-- **CSV export** — download the full schedule (with computed dates) for Excel
-  or any other tool.
-- **Auto-save** — your project is stored in your browser (localStorage). Nothing
-  leaves your machine.
+- **Education-focused entry point** — explain the workflow and start with an
+  empty plan or a worked engineering capstone / website launch example.
+- **Task planning** — organize tasks and one level of subtasks, set durations in
+  calendar days, create finish-to-start dependencies, and set optional earliest
+  starts.
+- **Gantt chart** — summary bars, dependency arrows, weekend shading, today
+  marker, and a highlighted critical path.
+- **Critical path** — forward/backward scheduling computes the longest chain and
+  per-task slack.
+- **Portable project backup** — save and reopen project JSON files; also export
+  a schedule CSV with calculated dates and criticality.
+- **Local autosave** — your plan stays in your browser. Clearing browser data or
+  switching devices can remove it; keep a project-file backup.
 
 ## Getting started
 
-**Live demo:** https://clark-sarge.github.io/myprojectplan/ (hosted on GitHub
-Pages; your project data stays in your own browser)
+**Live demo:** https://clark-sarge.github.io/myprojectplan/ (GitHub Pages; your
+project data stays in your own browser)
 
-No installation required. Open `index.html` in any modern browser, or serve the
-folder over HTTP:
+No installation is required. Open `index.html` for the introduction and `planner.html`
+to create a plan, or serve the folder over HTTP:
 
 ```
-npx serve .
+npm install
+npm start
 ```
 
 Then:
 
-1. Enter a project name and start date.
-2. Add tasks and subtasks, set durations, and pick dependencies.
-3. Click **Build Gantt Chart** to open the chart.
-4. Click **Export CSV** to download the schedule.
+1. Start with a blank plan or select an example project.
+2. Enter a project name and start date.
+3. Add tasks and subtasks, set durations, and choose dependencies.
+4. Click **Build Gantt chart** to review the schedule and critical path.
+5. Use **Save project file** to back up a portable JSON file; **Open project
+   file** restores one. **Export CSV** downloads the scheduled rows.
 
-Tip: click **Load sample** on the build page to see a full worked example.
+Durations use calendar days (weekends included). A finish-to-start successor
+starts when its prerequisites finish.
 
 ## Tests
 
@@ -45,9 +56,9 @@ npm test
 npm run lint
 ```
 
-Unit tests (`node:test`, zero runtime dependencies) cover data validation, the
-scheduling engine (including critical path and slack), and CSV output. ESLint
-and the test suite run in CI on every push (GitHub Actions).
+Unit tests (`node:test`, no runtime dependencies) cover validation, templates,
+project-file validation, scheduling (including critical path and slack), and
+CSV output. GitHub Actions runs tests and lint on every push and pull request.
 
 ## How scheduling works
 
@@ -58,41 +69,24 @@ and the test suite run in CI on every push (GitHub Actions).
 - **Depending on a summary row** means "after all of its subtasks finish".
 - **Circular dependencies** are detected and reported with the task names.
 
-## CSV format
-
-| Column | Description |
-|---|---|
-| ID | WBS number (1, 1.1, 2, …) |
-| Task | Task name |
-| Type | Task, Subtask, or Summary |
-| Parent | Parent task name (subtasks only) |
-| Start Date | Computed start date (YYYY-MM-DD) |
-| End Date | Computed finish date (YYYY-MM-DD, inclusive) |
-| Duration (days) | Scheduled duration |
-| Critical | Yes if the task is on the critical path (zero slack) |
-| Slack (days) | Days the task can slip without delaying the project |
-| Depends On | Dependency names, semicolon-separated |
-| Notes | Free-form notes |
-
 ## Project structure
 
 ```
-index.html      Build page
+index.html      Education-focused landing page
+planner.html    Project builder
 chart.html      Gantt chart page
 css/styles.css  Styling
 js/model.js     Data model, validation, localStorage persistence
 js/scheduler.js Dependency resolution and scheduling engine
-js/build.js     Build page logic
+js/build.js     Planner logic, templates, project backup/import
 js/gantt.js     SVG chart renderer
 js/csv.js       CSV export
 tests/          Unit tests (node:test)
 ```
 
-## Roadmap
+## Product notes
 
-**Phase 2 (in progress):** ~~critical path highlighting~~ (done) · milestones &
-percent complete · zoom controls · drag-to-reschedule · save/load `.json`
-project files · multiple named projects · print-friendly styling
-
-**Phase 3 (future):** backend & user accounts · cloud sync and sharing ·
-PDF/PNG export · project templates · resource assignment · offline/PWA
+PlanBench is a working name; confirm domain and trademark availability before
+making it a permanent identity. The current version is a local-first teaching
+prototype, not a multi-user cloud product: there are no accounts, cloud sync,
+classroom roster, sharing, or instructor review features.

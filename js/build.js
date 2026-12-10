@@ -4,6 +4,8 @@
   var M = global.MPP.model;
 
   var state = M.loadProject() || M.createProject('', M.todayIso());
+  var query = new URLSearchParams(global.location.search);
+  var actionStatus = document.getElementById('action-status');
 
   var els = {
     name: document.getElementById('project-name'),
@@ -15,7 +17,11 @@
     exportCsv: document.getElementById('btn-export-csv'),
     addTask: document.getElementById('btn-add-task'),
     sample: document.getElementById('btn-sample'),
-    clear: document.getElementById('btn-clear')
+    clear: document.getElementById('btn-clear'),
+    template: document.getElementById('template-select'),
+    exportProject: document.getElementById('btn-export-project'),
+    importProject: document.getElementById('btn-import-project'),
+    projectFile: document.getElementById('project-file')
   };
 
   /* ---------- helpers ---------- */
@@ -300,14 +306,33 @@
   }
 
   els.sample.addEventListener('click', function () {
-    if (state.tasks.length && !global.confirm('Replace your current tasks with the sample project?')) return;
-    var s = M.sampleProject();
-    state.name = s.name;
-    state.startDate = s.startDate;
-    state.tasks = s.tasks;
+    if (state.tasks.length && !global.confirm('Replace your current tasks with the website launch sample?')) return;
+    loadTemplate('website');
+  });
+
+  function loadTemplate(kind) {
+    var project = kind === 'engineering' ? M.engineeringProject() : M.sampleProject();
+    state.name = project.name;
+    state.startDate = project.startDate;
+    state.tasks = project.tasks;
     save();
     render();
-  });
+    if (els.template) els.template.value = kind;
+    if (actionStatus) actionStatus.textContent = (kind === 'engineering' ? 'Engineering capstone' : 'Website launch') + ' starter loaded. Review and edit the assumptions.';
+  }
+
+  if (els.template) {
+    els.template.addEventListener('change', function () {
+      if (!els.template.value) return;
+      if (state.tasks.length && !global.confirm('Replace your current project with this starter?')) {
+        els.template.value = '';
+        return;
+      }
+      loadTemplate(els.template.value);
+    });
+  }
+
+  if (query.get('template') === 'engineering' && state.tasks.length === 0) loadTemplate('engineering');
 
   els.clear.addEventListener('click', function () {
     if (!global.confirm('Clear the whole project? This cannot be undone.')) return;
@@ -316,7 +341,61 @@
     state.tasks = [];
     save();
     render();
+    if (els.template) els.template.value = '';
+    if (actionStatus) actionStatus.textContent = 'Project cleared.';
   });
+
+  function downloadProject() {
+    state.name = els.name.value.trim();
+    var payload = JSON.stringify({ format: 'PlanBench project', version: 1, project: state }, null, 2);
+    var blob = new Blob([payload], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    var slug = (state.name || 'project').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'project';
+    a.href = url;
+    a.download = slug + '-planbench.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    if (actionStatus) actionStatus.textContent = 'Project backup downloaded. Keep it somewhere safe.';
+  }
+
+  function importProject(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var parsed = JSON.parse(reader.result);
+        var project = parsed && parsed.project ? parsed.project : parsed;
+        if (!M.isValidProjectFile(project)) throw new Error('This file does not look like a PlanBench project.');
+        var errors = M.validateProject(project);
+        if (errors.length) throw new Error(errors.join(' '));
+        var schedule = global.MPP.scheduler.scheduleProject(project);
+        if (!schedule.ok) throw new Error(schedule.errors.join(' '));
+        state = project;
+        save();
+        render();
+        if (actionStatus) actionStatus.textContent = 'Project opened and saved in this browser.';
+      } catch (error) {
+        if (actionStatus) actionStatus.textContent = 'Could not open project: ' + error.message;
+      }
+      els.projectFile.value = '';
+    };
+    reader.onerror = function () {
+      if (actionStatus) actionStatus.textContent = 'The selected file could not be read.';
+      els.projectFile.value = '';
+    };
+    reader.readAsText(file);
+  }
+
+  if (els.exportProject) els.exportProject.addEventListener('click', downloadProject);
+  if (els.importProject && els.projectFile) {
+    els.importProject.addEventListener('click', function () { els.projectFile.click(); });
+    els.projectFile.addEventListener('change', function () {
+      if (els.projectFile.files && els.projectFile.files[0]) importProject(els.projectFile.files[0]);
+    });
+  }
+
 
   /* ---------- validation + build ---------- */
 

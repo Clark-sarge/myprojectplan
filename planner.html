@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Plan tasks, dependencies, and schedules. See the Gantt chart and critical path for your project.">
+  <title>PlanBench — Project planner</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="planner-page">
+  <header class="topbar">
+    <a class="brand" href="./">Plan<span>Bench</span></a>
+    <div class="topbar-actions">
+      <label class="template-picker">Start with
+        <select id="template-select" aria-label="Choose a starter project">
+          <option value="">Choose a starter project…</option>
+          <option value="website">Website launch</option>
+          <option value="engineering">Engineering capstone</option>
+        </select>
+      </label>
+      <button type="button" id="btn-sample" class="btn ghost">Load website sample</button>
+      <button type="button" id="btn-clear" class="btn ghost danger">Clear all</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card project-meta">
+      <p class="eyebrow">PlanBench / Project builder</p>
+      <h1>Build your project plan</h1>
+      <p class="subtitle">Break work into tasks, set durations and dependencies, then see the schedule logic in a Gantt chart.</p>
+      <div class="meta-grid">
+        <label>Project name
+          <input type="text" id="project-name" placeholder="e.g. Engineering Capstone">
+        </label>
+        <label>Project start date
+          <input type="date" id="project-start">
+        </label>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="tasks-header">
+        <div><h2>Tasks</h2><p class="section-help">Use calendar days. A dependency means a task waits until its prerequisite is complete.</p></div>
+        <button type="button" id="btn-add-task" class="btn primary">+ Add task</button>
+      </div>
+      <div class="task-list-head">
+        <span>#</span><span></span><span>Task</span><span>Days</span><span>Earliest day</span><span>Depends on</span><span></span>
+      </div>
+      <div id="task-list"></div>
+      <p id="tasks-empty" class="empty">Start with a blank plan or choose a starter project above.</p>
+    </section>
+
+    <section id="error-panel" class="card errors hidden"></section>
+    <p id="action-status" class="action-status" role="status" aria-live="polite"></p>
+
+    <div class="build-actions">
+      <div class="backup-actions">
+        <button type="button" id="btn-export-project" class="btn ghost">Save project file</button>
+        <button type="button" id="btn-import-project" class="btn ghost">Open project file</button>
+        <input type="file" id="project-file" accept="application/json,.json" hidden>
+      </div>
+      <button type="button" id="btn-export-csv" class="btn ghost">Export CSV</button>
+      <button type="button" id="btn-build" class="btn primary large">Build Gantt chart <span aria-hidden="true">&#8594;</span></button>
+    </div>
+    <aside class="storage-note"><strong>Your work stays on this device.</strong> Plans autosave in this browser only; clearing browser data or switching devices can remove them. Use <em>Save project file</em> for a portable backup, or <em>Open project file</em> to restore one.</aside>
+  </main>
+
+  <footer class="footer"><a href="./">PlanBench</a> — learn by planning. No account or cloud sync yet.</footer>
+
+  <script src="js/model.js"></script>
+  <script src="js/scheduler.js"></script>
+  <script src="js/csv.js"></script>
+  <script src="js/build.js"></script>
+</body>
+</html>
