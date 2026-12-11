@@ -76,9 +76,13 @@
         errors.push('Task #' + (i + 1) + ': name is required.');
       }
 
-      var dur = Number(task.durationDays);
-      if (!isFinite(dur) || Math.floor(dur) !== dur || dur < 1) {
-        errors.push(label + ': duration must be a whole number of days (1 or more).');
+      if (task.durationDays === '' || task.durationDays === null || task.durationDays === undefined) {
+        errors.push(label + ': duration is required.');
+      } else {
+        var dur = Number(task.durationDays);
+        if (!isFinite(dur) || Math.floor(dur) !== dur || dur < 0) {
+          errors.push(label + ': duration must be a whole number of days (0 or more for milestones).');
+        }
       }
 
       if (task.startDay != null && task.startDay !== '') {

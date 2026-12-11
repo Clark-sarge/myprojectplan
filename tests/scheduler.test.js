@@ -66,9 +66,18 @@ test('negative earliest start is clamped to day 0', () => {
   assert.equal(byName(sched, 'A').startDay, 0);
 });
 
-test('invalid durations are treated as 1 day', () => {
-  const sched = S.scheduleProject(proj([M.createTask('A', { durationDays: 0 })]));
+test('negative durations are treated as 1 day', () => {
+  const sched = S.scheduleProject(proj([M.createTask('A', { durationDays: -5 })]));
   assert.equal(byName(sched, 'A').endDay, 1);
+});
+
+test('zero duration tasks are milestones with duration 0 and matching start and end day', () => {
+  const sched = S.scheduleProject(proj([M.createTask('M', { durationDays: 0, startDay: 2 })]));
+  const row = byName(sched, 'M');
+  assert.equal(row.type, 'milestone');
+  assert.equal(row.startDay, 2);
+  assert.equal(row.endDay, 2);
+  assert.equal(row.durationDays, 0);
 });
 
 test('summary rows span their subtasks and ignore their own duration', () => {

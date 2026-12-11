@@ -40,7 +40,7 @@
 
     <section class="card">
       <div class="tasks-header">
-        <div><h2>Tasks</h2><p class="section-help">Use calendar days. A dependency means a task waits until its prerequisite is complete.</p></div>
+        <div><h2>Tasks</h2><p class="section-help">Use calendar days (consecutive days including weekends). Set duration to <strong>0</strong> for a milestone. A dependency means a task waits until its prerequisite is complete.</p></div>
         <button type="button" id="btn-add-task" class="btn primary">+ Add task</button>
       </div>
       <div class="task-list-head">
@@ -65,7 +65,11 @@
     <aside class="storage-note"><strong>Your work stays on this device.</strong> Plans autosave in this browser only; clearing browser data or switching devices can remove them. Use <em>Save project file</em> for a portable backup, or <em>Open project file</em> to restore one.</aside>
   </main>
 
-  <footer class="footer"><a href="./">PlanBench</a> — learn by planning. No account or cloud sync yet.</footer>
+  <footer class="footer">
+    <a href="./">PlanBench</a> — learn by planning.
+    <a href="guide.html" style="margin-left: 10px;">Planning guide</a> &middot;
+    <a href="mailto:support@planbench.org?subject=PlanBench%20Feedback">Feedback</a>
+  </footer>
 
   <script src="js/model.js"></script>
   <script src="js/scheduler.js"></script>

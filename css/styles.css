@@ -186,6 +186,181 @@ button[disabled] { opacity: 35%; cursor: default; }
 .sw-sub { background: #60a5fa; }
 .sw-summary { background: #1e293b; height: 6px; }
 .sw-critical { background: #dc2626; }
+.sw-milestone { background: #9333ea; transform: rotate(45deg); border-radius: 1px; }
+
+/* Schedule summary pill cards */
+.schedule-summary-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 14px 0 10px;
+}
+.summary-pill {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+}
+.summary-pill strong {
+  font-size: 14px;
+  color: var(--text);
+}
+.pill-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  font-weight: 600;
+}
+.critical-pill {
+  border-color: #fca5a5;
+  background: #fef2f2;
+}
+.critical-pill .pill-label {
+  color: #b91c1c;
+}
+.critical-pill strong {
+  color: var(--critical);
+}
+.scheduling-notice {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 6px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.notice-icon {
+  font-size: 14px;
+  color: var(--primary);
+}
+
+/* Trust & Transparency Section */
+.trust-section {
+  padding: 60px 0 20px;
+  border-top: 1px solid var(--border);
+}
+.trust-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 24px;
+  margin-top: 24px;
+}
+.trust-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+.trust-card h3 {
+  margin: 0 0 10px;
+  font-size: 18px;
+  color: var(--text);
+}
+.trust-card p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.trust-card a {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+/* Guide Page Styles */
+.guide-page {
+  background: var(--bg);
+}
+.guide-article {
+  padding: 40px;
+  margin: 30px auto 60px;
+  max-width: 860px;
+}
+.guide-section {
+  margin: 32px 0;
+}
+.guide-section h2 {
+  font-size: 20px;
+  margin: 0 0 12px;
+  color: var(--text);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+}
+.guide-section p, .guide-section li {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.guide-section strong {
+  color: var(--text);
+}
+.guide-section ul {
+  padding-left: 20px;
+  margin: 12px 0;
+}
+.guide-section li {
+  margin-bottom: 8px;
+}
+.guide-cta {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-top: 40px;
+  text-align: center;
+}
+.guide-cta h3 {
+  margin: 0 0 8px;
+}
+.guide-cta p {
+  margin: 0 0 16px;
+  color: var(--muted);
+}
+.guide-cta .hero-actions {
+  justify-content: center;
+}
+.footer-links {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+/* Print Stylesheet for Chart */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .topbar, .footer, .btn, .topbar-actions {
+    display: none !important;
+  }
+  .container.wide {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .card {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    background: transparent !important;
+  }
+  .gantt-scroll {
+    overflow: visible !important;
+  }
+  .gantt-svg {
+    max-width: 100% !important;
+    height: auto !important;
+  }
+  .schedule-summary-cards {
+    margin-bottom: 16px !important;
+  }
+}
 .sw-today {
   width: 0;
   height: 0;

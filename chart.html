@@ -11,6 +11,7 @@
     <a class="brand" href="./">Plan<span>Bench</span></a>
     <div class="topbar-actions">
       <a class="btn ghost" href="planner.html">&#8592; Edit tasks</a>
+      <button type="button" id="btn-print-chart" class="btn ghost">Print / Save PDF</button>
       <button type="button" id="btn-export-csv" class="btn primary">Export CSV</button>
     </div>
   </header>
@@ -24,7 +25,11 @@
     <section id="error-panel" class="card errors hidden"></section>
   </main>
 
-  <footer class="footer"><a href="./">PlanBench</a> — your project is saved only in this browser. Export a project file to keep a backup.</footer>
+  <footer class="footer">
+    <a href="./">PlanBench</a> — your project is saved only in this browser.
+    <a href="guide.html" style="margin-left: 10px;">Planning guide</a> &middot;
+    <a href="mailto:support@planbench.org?subject=PlanBench%20Feedback">Feedback</a>
+  </footer>
 
   <script src="js/model.js"></script>
   <script src="js/scheduler.js"></script>

@@ -21,7 +21,9 @@
     subtaskStroke: '#3b82f6',
     summary: '#1e293b',
     critical: '#dc2626',
-    criticalStroke: '#b91c1c'
+    criticalStroke: '#b91c1c',
+    milestone: '#9333ea',
+    milestoneStroke: '#7e22ce'
   };
 
   function el(name, attrs, parent) {
@@ -234,6 +236,14 @@
           points: (x + w) + ',' + (sy - 3) + ' ' + (x + w - 9) + ',' + (sy + 5) + ' ' + (x + w) + ',' + (sy + 13),
           fill: summaryFill
         }, g);
+      } else if (row.type === 'milestone') {
+        var mFill = row.critical ? COLORS.critical : COLORS.milestone;
+        var mStroke = row.critical ? COLORS.criticalStroke : COLORS.milestoneStroke;
+        var sz = 7;
+        el('polygon', {
+          points: x + ',' + (cy - sz) + ' ' + (x + sz) + ',' + cy + ' ' + x + ',' + (cy + sz) + ' ' + (x - sz) + ',' + cy,
+          fill: mFill, stroke: mStroke, 'stroke-width': 1.5
+        }, g);
       } else {
         var fill = row.critical ? COLORS.critical
           : row.type === 'subtask' ? COLORS.subtask : COLORS.task;
@@ -247,7 +257,8 @@
 
       // date range next to the bar, when there is room
       if (unit !== 'month' && x + w + 92 < chartW - 6) {
-        text(x + w + 6, cy + 4, fmtShort(row.startDate) + ' \u2013 ' + fmtShort(row.endDate),
+        var dateLabel = row.type === 'milestone' ? fmtShort(row.startDate) : (fmtShort(row.startDate) + ' \u2013 ' + fmtShort(row.endDate));
+        text(x + (row.type === 'milestone' ? sz + 6 : w + 6), cy + 4, dateLabel,
           { 'font-size': 10, fill: COLORS.dateText }, svg);
       }
     });
@@ -284,12 +295,19 @@
 
   function renderHeader(project, sched) {
     var head = document.getElementById('chart-header');
-    var taskCount = sched.rows.filter(function (r) { return r.type !== 'summary'; }).length;
+    var taskCount = sched.rows.filter(function (r) { return r.type !== 'summary' && r.type !== 'milestone'; }).length;
+    var milestoneCount = sched.rows.filter(function (r) { return r.type === 'milestone'; }).length;
+    var criticalCount = sched.rows.filter(function (r) { return r.critical && r.type !== 'summary'; }).length;
+
     head.innerHTML = '<h1>' + escapeHtml(project.name) + '</h1>' +
-      '<p class="chart-meta"><strong>Start:</strong> ' + fmtDate(sched.projectStart) +
-      ' &nbsp;&middot;&nbsp; <strong>Finish:</strong> ' + fmtDate(sched.finishDate) +
-      ' &nbsp;&middot;&nbsp; <strong>Duration:</strong> ' + sched.totalDays + ' days' +
-      ' &nbsp;&middot;&nbsp; <strong>Tasks:</strong> ' + taskCount + '</p>';
+      '<div class="schedule-summary-cards">' +
+        '<div class="summary-pill"><span class="pill-label">Project Start</span><strong>' + fmtDate(sched.projectStart) + '</strong></div>' +
+        '<div class="summary-pill"><span class="pill-label">Target Finish</span><strong>' + fmtDate(sched.finishDate) + '</strong></div>' +
+        '<div class="summary-pill"><span class="pill-label">Total Duration</span><strong>' + sched.totalDays + ' calendar days</strong></div>' +
+        '<div class="summary-pill"><span class="pill-label">Tasks / Milestones</span><strong>' + taskCount + ' tasks' + (milestoneCount ? ', ' + milestoneCount + ' milestones' : '') + '</strong></div>' +
+        '<div class="summary-pill critical-pill"><span class="pill-label">Critical Path</span><strong>' + criticalCount + ' items (0d slack)</strong></div>' +
+      '</div>' +
+      '<p class="scheduling-notice"><span class="notice-icon" aria-hidden="true">&#9432;</span> <strong>Calendar-day scheduling:</strong> Durations count consecutive calendar days including weekends. A 0-day task marks a milestone.</p>';
   }
 
   function renderLegend() {
@@ -298,6 +316,7 @@
       '<span class="lg"><span class="sw sw-sub"></span>Subtask</span>' +
       '<span class="lg"><span class="sw sw-summary"></span>Summary</span>' +
       '<span class="lg"><span class="sw sw-critical"></span>Critical</span>' +
+      '<span class="lg"><span class="sw sw-milestone"></span>Milestone (0d)</span>' +
       '<span class="lg"><svg width="26" height="10" viewBox="0 0 26 10" aria-hidden="true">' +
       '<line x1="0" y1="5" x2="18" y2="5" stroke="#64748b" stroke-width="1.5"/>' +
       '<path d="M18,1 L26,5 L18,9 z" fill="#64748b"/></svg>Dependency</span>' +
@@ -341,6 +360,13 @@
     document.getElementById('btn-export-csv').addEventListener('click', function () {
       global.MPP.csv.exportProjectCsv(project, sched);
     });
+
+    var printBtn = document.getElementById('btn-print-chart');
+    if (printBtn) {
+      printBtn.addEventListener('click', function () {
+        window.print();
+      });
+    }
   }
 
   init();

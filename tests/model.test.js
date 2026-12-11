@@ -45,11 +45,17 @@ test('empty task list is an error', () => {
 });
 
 test('invalid durations are rejected', () => {
-  for (const bad of [0, -2, 1.5, '', null]) {
+  for (const bad of [-2, 1.5, '', null]) {
     const p = validProject();
     p.tasks[0].durationDays = bad;
     assert.ok(M.validateProject(p).some(e => e.includes('duration')), `duration ${bad}`);
   }
+});
+
+test('zero duration is accepted as milestone', () => {
+  const p = validProject();
+  p.tasks[0].durationDays = 0;
+  assert.equal(M.validateProject(p).length, 0);
 });
 
 test('invalid earliest start days are rejected', () => {

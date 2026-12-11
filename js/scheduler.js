@@ -93,7 +93,7 @@
           if (r.end > start) start = r.end;
         });
         var dur = Number(t.durationDays);
-        if (!isFinite(dur) || dur < 1) dur = 1;
+        if (!isFinite(dur) || dur < 0) dur = 1;
         end = start + Math.floor(dur);
       }
 
@@ -180,18 +180,20 @@
 
   function makeRow(task, wbs, level, type, r, map, projectStart, cp) {
     var parent = task.parentId ? map[task.parentId] : null;
+    var dur = r.end - r.start;
+    var isMilestone = (type !== 'summary') && (dur === 0);
     return {
       id: task.id,
       name: task.name,
       wbs: wbs,
       level: level,
-      type: type,
+      type: isMilestone ? 'milestone' : type,
       parentName: parent ? parent.name : '',
       startDay: r.start,
       endDay: r.end,
-      durationDays: r.end - r.start,
+      durationDays: dur,
       startDate: addDays(projectStart, r.start),
-      endDate: addDays(projectStart, r.end - 1),
+      endDate: addDays(projectStart, Math.max(r.start, r.end - 1)),
       dependsOn: (task.dependsOn || []).slice(),
       notes: task.notes || '',
       slackDays: cp.slack,

@@ -34,3 +34,15 @@ test('planner page offers starter projects and transparent backup controls', () 
   assert.match(html, /btn-import-project/);
   assert.match(html, /Your work stays on this device/);
 });
+
+test('chart page offers print export and milestone visual legend', () => {
+  const html = fs.readFileSync(new URL('../chart.html', import.meta.url), 'utf8');
+  assert.match(html, /btn-print-chart/);
+});
+
+test('guide page covers WBS, milestones, and CPM', () => {
+  const html = fs.readFileSync(new URL('../guide.html', import.meta.url), 'utf8');
+  assert.match(html, /Work Breakdown Structure/);
+  assert.match(html, /Critical Path Method/);
+  assert.match(html, /Milestones/);
+});

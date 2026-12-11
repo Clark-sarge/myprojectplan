@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A practical guide to project planning, Work Breakdown Structures (WBS), dependencies, and Critical Path Method (CPM) for engineering and technical students.">
+  <title>Project Planning Guide &amp; Principles — PlanBench</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="guide-page">
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="PlanBench home">Plan<span>Bench</span></a>
+    <nav aria-label="Main navigation">
+      <a href="index.html#how-it-works">How it works</a>
+      <a href="index.html#for-educators">For educators</a>
+      <a class="btn primary" href="planner.html">Open planner <span aria-hidden="true">&#8594;</span></a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <article class="card guide-article">
+      <p class="eyebrow">Practical Reference</p>
+      <h1>Hands-On Project Planning Guide</h1>
+      <p class="subtitle">Learn how to translate complex technical projects into workable tasks, clear dependencies, and honest schedules.</p>
+
+      <section class="guide-section">
+        <h2>1. Work Breakdown Structure (WBS)</h2>
+        <p>A Work Breakdown Structure organizes a project into hierarchical, manageable chunks. Rather than listing dozens of unrelated tasks, group related activities under high-level parent phases (e.g., <em>Requirements</em>, <em>Design &amp; Prototyping</em>, <em>Verification</em>).</p>
+        <ul>
+          <li><strong>Keep phases outcome-focused:</strong> Each phase should culminate in a verifiable artifact or milestone.</li>
+          <li><strong>One level of nesting:</strong> In PlanBench, keep tasks grouped beneath parent summary rows. Summary rows automatically span the total duration of their subtasks.</li>
+        </ul>
+      </section>
+
+      <section class="guide-section">
+        <h2>2. Estimating Durations &amp; Milestones</h2>
+        <p>A plan is only as good as the assumptions behind its numbers. In PlanBench, durations are calculated in <strong>calendar days</strong>.</p>
+        <ul>
+          <li><strong>Calendar Days vs. Working Days:</strong> Calendar days count consecutive days on the calendar. Keep weekends and team availability in mind when setting day estimates.</li>
+          <li><strong>Milestones (0-Day Tasks):</strong> Milestones represent pivotal checkpoints rather than work duration—such as "Requirements Approved", "PCB Fabrication Received", or "Final Commissioning Sign-off". In PlanBench, set a task's duration to <strong>0</strong> to display it as a milestone diamond.</li>
+        </ul>
+      </section>
+
+      <section class="guide-section">
+        <h2>3. Dependencies (Finish-to-Start)</h2>
+        <p>Dependencies capture real-world constraints. A finish-to-start dependency means Task B cannot begin until Task A has completed.</p>
+        <ul>
+          <li><strong>Avoid artificial links:</strong> Only connect tasks that genuinely have a physical, informational, or technical prerequisite.</li>
+          <li><strong>Prevent cycles:</strong> A circular dependency (Task A depends on Task B, which depends on Task A) will lock your schedule. PlanBench automatically validates and alerts you if a cycle exists.</li>
+        </ul>
+      </section>
+
+      <section class="guide-section">
+        <h2>4. The Critical Path Method (CPM) &amp; Float</h2>
+        <p>The <strong>Critical Path</strong> is the longest sequence of dependent tasks that determines the shortest possible completion date for your project.</p>
+        <ul>
+          <li><strong>Zero Slack:</strong> Tasks on the critical path have zero slack (float). Any delay on these tasks will directly delay the final completion date of your project.</li>
+          <li><strong>Slack / Float:</strong> Non-critical tasks have slack—days they can slip or wait without affecting the target finish date.</li>
+        </ul>
+      </section>
+
+      <div class="guide-cta">
+        <h3>Ready to build your schedule?</h3>
+        <p>Try building your own plan or explore our pre-configured engineering capstone project.</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="planner.html">Open Planner <span aria-hidden="true">&#8594;</span></a>
+          <a class="btn ghost" href="planner.html?template=engineering">Load Engineering Capstone <span aria-hidden="true">&#8594;</span></a>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand" href="./">Plan<span>Bench</span></a>
+    <p>Hands-on project planning for technical courses &amp; capstone teams.</p>
+    <div>
+      <a href="guide.html">Planning Guide</a> &nbsp;&middot;&nbsp;
+      <a href="planner.html">Planner</a> &nbsp;&middot;&nbsp;
+      <a href="mailto:support@planbench.org?subject=PlanBench%20Feedback">Contact &amp; Feedback</a>
+    </div>
+  </footer>
+</body>
+</html>

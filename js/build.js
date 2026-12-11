@@ -204,7 +204,7 @@
 
     var durCell = isSummary
       ? '<span class="auto-badge" title="Calculated from subtasks">auto</span>'
-      : '<input type="number" min="1" step="1" data-field="durationDays" value="' + escapeHtml(task.durationDays) + '" aria-label="Duration in days">';
+      : '<input type="number" min="0" step="1" data-field="durationDays" value="' + escapeHtml(task.durationDays) + '" aria-label="Duration in days (0 for milestone)">';
 
     var startCell = isSummary
       ? ''
