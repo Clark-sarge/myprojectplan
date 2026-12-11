@@ -58,7 +58,8 @@ for its slack days.
 5. Drag bars to reschedule (drag = manual constraint overriding dependency
    dates; conflicts shown as warnings)
 6. Multiple named projects
-7. Print-friendly styling
+7. Print-friendly styling (Shipped in `849ab44`)
+8. Cloud database schema & RLS security design (Completed in `schema.sql` and `docs/cloud-architecture.md`)
 
 ## Phase 3 — Future
 

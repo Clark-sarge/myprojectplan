@@ -75,12 +75,15 @@ CSV output. GitHub Actions runs tests and lint on every push and pull request.
 index.html      Education-focused landing page
 planner.html    Project builder
 chart.html      Gantt chart page
+guide.html      Hands-on planning guide
 css/styles.css  Styling
 js/model.js     Data model, validation, localStorage persistence
 js/scheduler.js Dependency resolution and scheduling engine
 js/build.js     Planner logic, templates, project backup/import
 js/gantt.js     SVG chart renderer
 js/csv.js       CSV export
+schema.sql      PostgreSQL database schema & RLS security model
+docs/           Architecture documentation & cloud sync design
 tests/          Unit tests (node:test)
 ```
 
