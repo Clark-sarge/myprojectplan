@@ -46,3 +46,11 @@ test('guide page covers WBS, milestones, and CPM', () => {
   assert.match(html, /Critical Path Method/);
   assert.match(html, /Milestones/);
 });
+
+test('schema page documents cloud architecture, tables, and RLS', () => {
+  const html = fs.readFileSync(new URL('../schema.html', import.meta.url), 'utf8');
+  assert.match(html, /Cloud Architecture &amp; Database Schema/);
+  assert.match(html, /public\.profiles/);
+  assert.match(html, /public\.projects/);
+  assert.match(html, /Row Level Security/);
+});

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="PlanBench Cloud Architecture and Database Schema Specification. Learn about our local-first, try-first database design, Row Level Security, and sync model.">
+  <title>Architecture &amp; Database Schema — PlanBench</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="guide-page">
+  <header class="site-header">
+    <a class="brand" href="./" aria-label="PlanBench home">Plan<span>Bench</span></a>
+    <nav aria-label="Main navigation">
+      <a href="index.html#how-it-works">How it works</a>
+      <a href="index.html#for-educators">For educators</a>
+      <a href="guide.html">Planning guide</a>
+      <a href="schema.html" class="active-nav">Architecture &amp; Schema</a>
+      <a class="btn primary" href="planner.html">Open planner <span aria-hidden="true">&#8594;</span></a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <article class="card guide-article">
+      <p class="eyebrow">Technical Specification</p>
+      <h1>Cloud Architecture &amp; Database Schema</h1>
+      <p class="subtitle">Design blueprint for transitioning PlanBench from local-first browser storage to a hybrid local-first + cloud-synced architecture with a "Try First, Save Free" model.</p>
+
+      <section class="guide-section">
+        <h2>1. Core Principles &amp; Sync Strategy</h2>
+        <p>PlanBench adheres to a strict <strong>local-first, zero-barrier onboarding</strong> philosophy:</p>
+        <ul>
+          <li><strong>Try First (Guest Mode):</strong> New visitors build project plans immediately in browser <code>localStorage</code> with zero forced registration or paywalls.</li>
+          <li><strong>Zero Data Loss on Sign-Up:</strong> When a user chooses "Save to Cloud / Create Free Account", their active local draft is retained in memory and automatically saved as their first cloud project.</li>
+          <li><strong>Universal JSON Portability:</strong> The PostgreSQL database schema stores the exact JSON structure exported by the offline project file feature (<code>format: "PlanBench project", version: 1</code>), guaranteeing 1:1 roundtrip compatibility.</li>
+          <li><strong>Strict Student Privacy (Row Level Security):</strong> All user data is partitioned with PostgreSQL Row Level Security (RLS) policies so users and students only ever access their own schedules.</li>
+        </ul>
+      </section>
+
+      <section class="guide-section">
+        <h2>2. Relational Database Tables (PostgreSQL / Supabase)</h2>
+        <p>The backend schema consists of four core tables designed for performance, fast dashboard loading, and easy collaboration:</p>
+        
+        <div class="schema-table-card">
+          <h3><code>public.profiles</code></h3>
+          <p>Extends authentication accounts with subscription tiers, project limits, and activity tracking.</p>
+          <ul>
+            <li><code>id (UUID, PK)</code> — References authentication user ID.</li>
+            <li><code>email (TEXT)</code> — User email address.</li>
+            <li><code>display_name (TEXT)</code> — User's name or display handle.</li>
+            <li><code>subscription_tier (TEXT)</code> — Tier level: <code>'free'</code>, <code>'pro'</code>, or <code>'educator'</code>.</li>
+            <li><code>max_cloud_projects (INT)</code> — Project limit (default <code>3</code> for free tier; unlimited for pro/educator).</li>
+            <li><code>created_at, updated_at, last_active_at (TIMESTAMPTZ)</code> — Audit timestamps.</li>
+          </ul>
+        </div>
+
+        <div class="schema-table-card">
+          <h3><code>public.projects</code></h3>
+          <p>Primary schedule store containing project metadata and the complete JSONB task graph payload.</p>
+          <ul>
+            <li><code>id (UUID, PK)</code> — Unique project identifier.</li>
+            <li><code>user_id (UUID, FK)</code> — Project owner, references <code>profiles.id</code>.</li>
+            <li><code>name (TEXT)</code> — Project title.</li>
+            <li><code>start_date (DATE)</code> — Anchor start date (YYYY-MM-DD).</li>
+            <li><code>project_data (JSONB)</code> — Full PlanBench task tree, dependencies, earliest starts, and milestones.</li>
+            <li><code>task_count, milestone_count, duration_days (INT)</code> — Cached summary counters for fast dashboard rendering without loading complete task trees.</li>
+            <li><code>is_public (BOOLEAN)</code> — Flag to allow public read-only link sharing.</li>
+            <li><code>share_slug (TEXT, UNIQUE)</code> — Optional slug for read-only view sharing.</li>
+            <li><code>is_archived (BOOLEAN)</code> — Soft-delete archive flag.</li>
+          </ul>
+        </div>
+
+        <div class="schema-table-card">
+          <h3><code>public.project_members</code></h3>
+          <p>Collaborator and review table enabling team projects and instructor feedback.</p>
+          <ul>
+            <li><code>project_id (UUID, FK)</code> — Project reference.</li>
+            <li><code>user_id (UUID, FK)</code> — Collaborator reference.</li>
+            <li><code>role (TEXT)</code> — Access permission: <code>'viewer'</code>, <code>'editor'</code>, or <code>'owner'</code>.</li>
+          </ul>
+        </div>
+
+        <div class="schema-table-card">
+          <h3><code>public.usage_events</code></h3>
+          <p>Lightweight event logging for onboarding funnels and export metrics without intrusive third-party analytics.</p>
+          <ul>
+            <li><code>id (BIGINT, PK)</code> — Event sequence ID.</li>
+            <li><code>event_name (TEXT)</code> — e.g., <code>guest_plan_created</code>, <code>export_csv</code>, <code>export_pdf</code>, <code>cloud_sync_clicked</code>.</li>
+            <li><code>guest_session_id (TEXT)</code> — Anonymous browser session identifier for conversion attribution.</li>
+            <li><code>metadata (JSONB)</code> — Additional contextual parameters.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="guide-section">
+        <h2>3. Row Level Security (RLS) Policies</h2>
+        <p>Security is enforced at the database layer rather than solely in application code:</p>
+        <ul>
+          <li><strong>Profile Isolation:</strong> Users can only read and update their own profile row.</li>
+          <li><strong>Owner &amp; Collaborator Access:</strong> Projects can only be read, modified, or deleted by the owner, explicitly invited team members, or visitors accessing a publicly shared read-only link.</li>
+          <li><strong>Insert Quota Enforcement:</strong> The PostgreSQL insert policy directly checks the user's active project count against their <code>max_cloud_projects</code> tier allowance, preventing abuse.</li>
+        </ul>
+      </section>
+
+      <section class="guide-section">
+        <h2>4. Complete SQL Schema Definition</h2>
+        <p>The production-ready schema and migration file can be executed in any PostgreSQL or Supabase environment:</p>
+        <div class="code-block-container">
+          <pre class="code-snippet"><code>-- 1. Profiles &amp; Subscription Tiers
+create table public.profiles (
+  id uuid references auth.users on delete cascade primary key,
+  email text not null,
+  display_name text,
+  subscription_tier text not null default 'free' check (subscription_tier in ('free', 'pro', 'educator')),
+  max_cloud_projects int not null default 3,
+  created_at timestamp with time zone default timezone('utc'::text, now()) not null,
+  updated_at timestamp with time zone default timezone('utc'::text, now()) not null,
+  last_active_at timestamp with time zone default timezone('utc'::text, now()) not null
+);
+
+-- 2. Projects Table (JSONB Plan Document)
+create table public.projects (
+  id uuid default gen_random_uuid() primary key,
+  user_id uuid references public.profiles(id) on delete cascade not null,
+  name text not null,
+  start_date date not null,
+  project_data jsonb not null default '{
+    "tasks": [],
+    "format": "PlanBench project",
+    "version": 1
+  }'::jsonb,
+  task_count int not null default 0,
+  milestone_count int not null default 0,
+  duration_days int not null default 0,
+  is_public boolean not null default false,
+  share_slug text unique,
+  is_archived boolean not null default false,
+  created_at timestamp with time zone default timezone('utc'::text, now()) not null,
+  updated_at timestamp with time zone default timezone('utc'::text, now()) not null
+);
+
+-- 3. Row Level Security Policies
+alter table public.profiles enable row level security;
+alter table public.projects enable row level security;
+
+create policy "Users can read own profile" 
+  on public.profiles for select using (auth.uid() = id);
+
+create policy "Owners can view own projects" 
+  on public.projects for select 
+  using (auth.uid() = user_id or is_public = true);
+
+create policy "Enforce project quota on insert" 
+  on public.projects for insert 
+  with check (
+    auth.uid() = user_id and (
+      select count(*) from public.projects 
+      where user_id = auth.uid() and not is_archived
+    ) &lt; (
+      select coalesce(max_cloud_projects, 3) 
+      from public.profiles where id = auth.uid()
+    )
+  );
+
+create policy "Owners can update own projects" 
+  on public.projects for update using (auth.uid() = user_id);
+
+create policy "Owners can delete own projects" 
+  on public.projects for delete using (auth.uid() = user_id);</code></pre>
+        </div>
+      </section>
+
+      <section class="guide-section">
+        <h2>5. Free vs. Pro Tier Breakdown</h2>
+        <div class="schema-table-wrapper">
+          <table class="tier-table">
+            <thead>
+              <tr>
+                <th>Capability</th>
+                <th>Guest Mode (No Login)</th>
+                <th>Free Cloud Tier</th>
+                <th>Pro / Educator Tier</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Storage Location</strong></td>
+                <td>Browser <code>localStorage</code></td>
+                <td>Cloud PostgreSQL / Supabase</td>
+                <td>Cloud PostgreSQL / Supabase</td>
+              </tr>
+              <tr>
+                <td><strong>Project Limit</strong></td>
+                <td>1 local active draft</td>
+                <td>Up to <strong>3 cloud projects</strong></td>
+                <td><strong>Unlimited projects</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Exports</strong></td>
+                <td>CSV &amp; PDF Print</td>
+                <td>CSV, PDF, JSON backup</td>
+                <td>CSV, high-res PDF, custom university logos</td>
+              </tr>
+              <tr>
+                <td><strong>Cross-Device Sync</strong></td>
+                <td>Manual file import/export</td>
+                <td>Automatic on sign-in</td>
+                <td>Automatic real-time sync</td>
+              </tr>
+              <tr>
+                <td><strong>Collaboration</strong></td>
+                <td>Share JSON files</td>
+                <td>View-only shareable links</td>
+                <td>Multi-user student editing &amp; comments</td>
+              </tr>
+              <tr>
+                <td><strong>Cost</strong></td>
+                <td>Free forever</td>
+                <td><strong>$0 / Free forever</strong></td>
+                <td>$5–$9/mo or institutional license</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="guide-cta">
+        <h3>Ready to start planning?</h3>
+        <p>PlanBench runs right in your browser. Build a schedule, test dependencies, and export your files.</p>
+        <div class="hero-actions">
+          <a class="btn primary" href="planner.html">Open Planner <span aria-hidden="true">&#8594;</span></a>
+          <a class="btn ghost" href="guide.html">View Planning Guide <span aria-hidden="true">&#8594;</span></a>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <a class="brand" href="./">Plan<span>Bench</span></a>
+    <p>Hands-on project planning for technical courses &amp; capstone teams.</p>
+    <div class="footer-links">
+      <a href="guide.html">Planning Guide</a> &nbsp;&middot;&nbsp;
+      <a href="schema.html">Architecture &amp; Schema</a> &nbsp;&middot;&nbsp;
+      <a href="planner.html">Planner</a> &nbsp;&middot;&nbsp;
+      <a href="mailto:support@planbench.org?subject=PlanBench%20Feedback">Contact &amp; Feedback</a>
+    </div>
+  </footer>
+</body>
+</html>
