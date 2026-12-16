@@ -26,7 +26,7 @@ to move or protect your work; nothing syncs to the cloud yet.
 
 ## Getting started
 
-**Live demo:** https://clark-sarge.github.io/myprojectplan/ (GitHub Pages; your
+**Live demo:** https://myplanbench.com/ (GitHub Pages; your
 project data stays in your own browser)
 
 No installation is required. Open `index.html` for the introduction and `planner.html`
