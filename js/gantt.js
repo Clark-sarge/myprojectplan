@@ -358,6 +358,10 @@
     renderChart(document.getElementById('gantt-scroll'), project, sched);
 
     document.getElementById('btn-export-csv').addEventListener('click', function () {
+      if (global.MPP.auth && !global.MPP.auth.canExportOrDownload()) {
+        global.alert('Account required: Please create a free account or sign in to export CSV.');
+        return;
+      }
       global.MPP.csv.exportProjectCsv(project, sched);
     });
 

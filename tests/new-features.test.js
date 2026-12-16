@@ -32,7 +32,10 @@ test('planner page offers starter projects and transparent backup controls', () 
   assert.match(html, /Engineering capstone/);
   assert.match(html, /btn-export-project/);
   assert.match(html, /btn-import-project/);
-  assert.match(html, /Your work stays on this device/);
+  assert.match(html, /Free tier cloud storage/);
+  assert.match(html, /id="auth-modal"/);
+  assert.match(html, /id="cloud-modal"/);
+  assert.match(html, /js\/auth\.js/);
 });
 
 test('chart page offers print export and milestone visual legend', () => {

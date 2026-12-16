@@ -11,6 +11,11 @@
   <header class="topbar">
     <a class="brand" href="./">Plan<span>Bench</span></a>
     <div class="topbar-actions">
+      <div id="auth-status-container" style="display:flex; align-items:center; gap:8px;">
+        <span id="user-display" class="user-badge" style="display:none;"></span>
+        <button type="button" id="btn-cloud-plans" class="btn ghost" style="display:none;">Cloud plans (<span id="cloud-count">0</span>/3)</button>
+        <button type="button" id="btn-auth-action" class="btn primary">Sign in / Sign up</button>
+      </div>
       <label class="template-picker">Start with
         <select id="template-select" aria-label="Choose a starter project">
           <option value="">Choose a starter project…</option>
@@ -62,8 +67,50 @@
       <button type="button" id="btn-export-csv" class="btn ghost">Export CSV</button>
       <button type="button" id="btn-build" class="btn primary large">Build Gantt chart <span aria-hidden="true">&#8594;</span></button>
     </div>
-    <aside class="storage-note"><strong>Your work stays on this device.</strong> Plans autosave in this browser only; clearing browser data or switching devices can remove them. Use <em>Save project file</em> for a portable backup, or <em>Open project file</em> to restore one.</aside>
+    <aside class="storage-note"><strong>Free tier cloud storage:</strong> Account holders can store up to 3 plans in the cloud. Visitors can test and build plans locally, but need an account to export, save, or download.</aside>
   </main>
+
+  <!-- Auth Modal -->
+  <div id="auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-card">
+      <button type="button" class="modal-close-btn" id="btn-close-auth-modal" aria-label="Close modal">&times;</button>
+      <div class="modal-header">
+        <h2 id="auth-modal-title">Sign in or Create Account</h2>
+        <p id="auth-modal-desc">Create a free account to save up to 3 plans to the cloud, download project files, and export CSVs.</p>
+      </div>
+      <form id="auth-form" class="modal-body">
+        <label>Email address
+          <input type="email" id="auth-email" required placeholder="you@example.com" autocomplete="email">
+        </label>
+        <label>Display name (optional)
+          <input type="text" id="auth-name" placeholder="e.g. Clark">
+        </label>
+        <p class="auth-notice">Free tier accounts let you save up to 3 project plans in the cloud tied to your account ID. Full export/download is unlocked upon creating a free account.</p>
+        <div id="auth-error-msg" class="empty" style="display:none; color:#dc2626; font-size:13px; font-weight:600;"></div>
+        <div class="modal-footer">
+          <button type="submit" class="btn primary" id="btn-submit-auth">Create free account / Sign in</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Cloud Plans Modal -->
+  <div id="cloud-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cloud-modal-title">
+    <div class="modal-card" style="max-width: 520px;">
+      <button type="button" class="modal-close-btn" id="btn-close-cloud-modal" aria-label="Close modal">&times;</button>
+      <div class="modal-header">
+        <h2 id="cloud-modal-title">My Cloud Plans</h2>
+        <p id="cloud-modal-desc">Store up to 3 plans in your free cloud tier.</p>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="cloud-quota-indicator">Used: <strong id="cloud-modal-count">0</strong> / 3 plans</span>
+          <button type="button" id="btn-save-current-cloud" class="btn primary small">Save current plan</button>
+        </div>
+        <div id="cloud-projects-list" class="cloud-projects-list"></div>
+      </div>
+    </div>
+  </div>
 
   <footer class="footer">
     <a href="./">PlanBench</a> — learn by planning.
@@ -74,6 +121,7 @@
   <script src="js/model.js"></script>
   <script src="js/scheduler.js"></script>
   <script src="js/csv.js"></script>
+  <script src="js/auth.js"></script>
   <script src="js/build.js"></script>
 </body>
 </html>

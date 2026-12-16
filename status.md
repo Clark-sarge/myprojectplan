@@ -19,6 +19,9 @@ tracking.
 | 2 | GitHub Actions CI (lint + tests) | `b44521d` |
 | 3 | Critical path & slack in scheduler (backward pass) | `56ad72b` |
 | 4 | Critical path in Gantt, legend, CSV; slack tooltips | `2e56ce6` |
+| 5 | Milestones & summary cards & guide page | `849ab44` |
+| 6 | Cloud schema, RLS, and docs | `f3cc1c1` |
+| 7 | User accounts & free cloud plan storage (3-plan quota, gate export/download) | In progress |
 
 ## Completed (Phase 1)
 

@@ -21,7 +21,24 @@
     template: document.getElementById('template-select'),
     exportProject: document.getElementById('btn-export-project'),
     importProject: document.getElementById('btn-import-project'),
-    projectFile: document.getElementById('project-file')
+    projectFile: document.getElementById('project-file'),
+    authStatusContainer: document.getElementById('auth-status-container'),
+    userDisplay: document.getElementById('user-display'),
+    btnCloudPlans: document.getElementById('btn-cloud-plans'),
+    cloudCount: document.getElementById('cloud-count'),
+    btnAuthAction: document.getElementById('btn-auth-action'),
+    authModal: document.getElementById('auth-modal'),
+    authModalDesc: document.getElementById('auth-modal-desc'),
+    authForm: document.getElementById('auth-form'),
+    authEmail: document.getElementById('auth-email'),
+    authName: document.getElementById('auth-name'),
+    authErrorMsg: document.getElementById('auth-error-msg'),
+    btnCloseAuthModal: document.getElementById('btn-close-auth-modal'),
+    cloudModal: document.getElementById('cloud-modal'),
+    cloudModalCount: document.getElementById('cloud-modal-count'),
+    cloudProjectsList: document.getElementById('cloud-projects-list'),
+    btnSaveCurrentCloud: document.getElementById('btn-save-current-cloud'),
+    btnCloseCloudModal: document.getElementById('btn-close-cloud-modal')
   };
 
   /* ---------- helpers ---------- */
@@ -346,6 +363,14 @@
   });
 
   function downloadProject() {
+    if (global.MPP.auth && !global.MPP.auth.canExportOrDownload()) {
+      if (typeof showAuthModal === 'function') {
+        showAuthModal('Create a free account or sign in to save and download project files.');
+      } else if (actionStatus) {
+        actionStatus.textContent = 'Account required: Please create a free account or sign in to download project files.';
+      }
+      return;
+    }
     state.name = els.name.value.trim();
     var payload = JSON.stringify({ format: 'PlanBench project', version: 1, project: state }, null, 2);
     var blob = new Blob([payload], { type: 'application/json' });
@@ -425,9 +450,223 @@
   });
 
   els.exportCsv.addEventListener('click', function () {
+    if (global.MPP.auth && !global.MPP.auth.canExportOrDownload()) {
+      if (typeof showAuthModal === 'function') {
+        showAuthModal('Create a free account or sign in to export CSV.');
+      } else if (actionStatus) {
+        actionStatus.textContent = 'Account required: Please create a free account or sign in to export CSV.';
+      }
+      return;
+    }
     var sched = validateAndSchedule();
     if (sched) global.MPP.csv.exportProjectCsv(state, sched);
   });
+
+  /* ---------- Authentication & Cloud Plans UI ---------- */
+
+  function showAuthModal(message) {
+    if (!els.authModal) return;
+    if (message && els.authModalDesc) {
+      els.authModalDesc.textContent = message;
+    } else if (els.authModalDesc) {
+      els.authModalDesc.textContent = 'Create a free account to save up to 3 plans to the cloud, download project files, and export CSVs.';
+    }
+    if (els.authErrorMsg) els.authErrorMsg.style.display = 'none';
+    els.authModal.classList.remove('hidden');
+    if (els.authEmail) els.authEmail.focus();
+  }
+
+  function hideAuthModal() {
+    if (els.authModal) els.authModal.classList.add('hidden');
+  }
+
+  function showCloudModal() {
+    if (!els.cloudModal) return;
+    renderCloudProjectsList();
+    els.cloudModal.classList.remove('hidden');
+  }
+
+  function hideCloudModal() {
+    if (els.cloudModal) els.cloudModal.classList.add('hidden');
+  }
+
+  function updateAuthUI() {
+    if (!global.MPP.auth) return;
+    var user = global.MPP.auth.getCurrentUser();
+    if (user) {
+      var projects = global.MPP.auth.listUserProjects(user.id);
+      if (els.userDisplay) {
+        els.userDisplay.style.display = 'inline-flex';
+        els.userDisplay.innerHTML = '<strong>' + escapeHtml(user.displayName || user.email) + '</strong> <span class="tier-tag">' + escapeHtml(user.subscriptionTier || 'free') + '</span>';
+      }
+      if (els.btnCloudPlans) {
+        els.btnCloudPlans.style.display = 'inline-block';
+        if (els.cloudCount) els.cloudCount.textContent = String(projects.length);
+      }
+      if (els.btnAuthAction) {
+        els.btnAuthAction.textContent = 'Sign out';
+        els.btnAuthAction.className = 'btn ghost';
+      }
+    } else {
+      if (els.userDisplay) els.userDisplay.style.display = 'none';
+      if (els.btnCloudPlans) els.btnCloudPlans.style.display = 'none';
+      if (els.btnAuthAction) {
+        els.btnAuthAction.textContent = 'Sign in / Sign up';
+        els.btnAuthAction.className = 'btn primary';
+      }
+    }
+  }
+
+  function renderCloudProjectsList() {
+    if (!els.cloudProjectsList || !global.MPP.auth) return;
+    var user = global.MPP.auth.getCurrentUser();
+    if (!user) return;
+    var projects = global.MPP.auth.listUserProjects(user.id);
+    if (els.cloudModalCount) els.cloudModalCount.textContent = String(projects.length);
+
+    if (projects.length === 0) {
+      els.cloudProjectsList.innerHTML = '<p class="empty" style="padding:12px 0;">No plans saved to the cloud yet. Click "Save current plan" above.</p>';
+      return;
+    }
+
+    var html = '';
+    for (var i = 0; i < projects.length; i++) {
+      var p = projects[i];
+      html += '<div class="cloud-project-item">' +
+        '<div class="cloud-project-meta">' +
+          '<strong>' + escapeHtml(p.name) + '</strong>' +
+          '<span>' + escapeHtml(p.taskCount) + ' tasks &middot; Updated ' + (p.updatedAt ? p.updatedAt.slice(0, 10) : '') + '</span>' +
+        '</div>' +
+        '<div class="cloud-project-actions">' +
+          '<button type="button" class="btn ghost small btn-load-cloud" data-id="' + escapeHtml(p.id) + '">Load</button>' +
+          '<button type="button" class="btn ghost danger small btn-del-cloud" data-id="' + escapeHtml(p.id) + '">Delete</button>' +
+        '</div>' +
+      '</div>';
+    }
+    els.cloudProjectsList.innerHTML = html;
+
+    var loadBtns = els.cloudProjectsList.querySelectorAll('.btn-load-cloud');
+    for (var j = 0; j < loadBtns.length; j++) {
+      loadBtns[j].addEventListener('click', function () {
+        var pid = this.getAttribute('data-id');
+        loadCloudProjectById(pid);
+      });
+    }
+
+    var delBtns = els.cloudProjectsList.querySelectorAll('.btn-del-cloud');
+    for (var k = 0; k < delBtns.length; k++) {
+      delBtns[k].addEventListener('click', function () {
+        var pid = this.getAttribute('data-id');
+        deleteCloudProjectById(pid);
+      });
+    }
+  }
+
+  function loadCloudProjectById(projectId) {
+    if (!global.MPP.auth) return;
+    var user = global.MPP.auth.getCurrentUser();
+    if (!user) return;
+    var projects = global.MPP.auth.listUserProjects(user.id);
+    var found = projects.find(function (p) { return p.id === projectId; });
+    if (!found || !found.projectData) return;
+    state = found.projectData;
+    save();
+    render();
+    hideCloudModal();
+    if (actionStatus) actionStatus.textContent = 'Loaded cloud plan: ' + found.name;
+  }
+
+  function deleteCloudProjectById(projectId) {
+    if (!global.confirm('Delete this plan from your cloud storage?')) return;
+    var res = global.MPP.auth.deleteCloudProject(projectId);
+    if (res.ok) {
+      renderCloudProjectsList();
+      updateAuthUI();
+      if (actionStatus) actionStatus.textContent = 'Plan removed from cloud.';
+    } else {
+      global.alert(res.error || 'Could not delete project.');
+    }
+  }
+
+  function saveCurrentToCloud() {
+    if (!global.MPP.auth) return;
+    var user = global.MPP.auth.getCurrentUser();
+    if (!user) {
+      showAuthModal('Please create an account or sign in to save your plan to the cloud.');
+      return;
+    }
+    state.name = els.name.value.trim() || 'Untitled Project';
+    state.startDate = els.start.value;
+    var res = global.MPP.auth.saveCloudProject(state, state.name);
+    if (res.ok) {
+      state.id = res.project.id;
+      save();
+      updateAuthUI();
+      renderCloudProjectsList();
+      if (actionStatus) actionStatus.textContent = 'Plan saved to your cloud account (' + res.userProjectsCount + '/' + res.maxAllowed + ').';
+    } else {
+      if (res.quotaExceeded) {
+        global.alert(res.error);
+      } else {
+        global.alert(res.error || 'Failed to save to cloud.');
+      }
+    }
+  }
+
+  if (els.btnAuthAction) {
+    els.btnAuthAction.addEventListener('click', function () {
+      var user = global.MPP.auth ? global.MPP.auth.getCurrentUser() : null;
+      if (user) {
+        if (global.confirm('Sign out of ' + (user.email || 'your account') + '?')) {
+          global.MPP.auth.logout();
+          updateAuthUI();
+          if (actionStatus) actionStatus.textContent = 'Signed out.';
+        }
+      } else {
+        showAuthModal();
+      }
+    });
+  }
+
+  if (els.btnCloseAuthModal) {
+    els.btnCloseAuthModal.addEventListener('click', hideAuthModal);
+  }
+
+  if (els.authForm) {
+    els.authForm.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var email = (els.authEmail ? els.authEmail.value : '').trim();
+      var name = (els.authName ? els.authName.value : '').trim();
+      if (!email) return;
+
+      var res = global.MPP.auth.createAccount({ email: email, displayName: name });
+      if (!res.ok) {
+        if (els.authErrorMsg) {
+          els.authErrorMsg.textContent = res.error || 'Could not create account.';
+          els.authErrorMsg.style.display = 'block';
+        }
+        return;
+      }
+
+      hideAuthModal();
+      updateAuthUI();
+      if (actionStatus) actionStatus.textContent = 'Welcome, ' + (res.user.displayName || res.user.email) + '! Free tier account active (up to 3 cloud plans).';
+    });
+  }
+
+  if (els.btnCloudPlans) {
+    els.btnCloudPlans.addEventListener('click', showCloudModal);
+  }
+
+  if (els.btnCloseCloudModal) {
+    els.btnCloseCloudModal.addEventListener('click', hideCloudModal);
+  }
+
+  if (els.btnSaveCurrentCloud) {
+    els.btnSaveCurrentCloud.addEventListener('click', saveCurrentToCloud);
+  }
+
+  updateAuthUI();
 
   render();
 })(typeof window !== 'undefined' ? window : globalThis);
