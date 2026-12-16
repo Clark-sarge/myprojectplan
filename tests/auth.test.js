@@ -42,6 +42,32 @@ test('auth: invalid email is rejected during account creation', () => {
   assert.match(bad.error, /valid email/i);
 });
 
+test('auth: signing in or creating account with Google links account properly', () => {
+  globalThis.localStorage.clear();
+  const res = A.loginWithGoogle({
+    email: 'clark@google.com',
+    displayName: 'Clark Sarge',
+    picture: 'https://example.com/photo.jpg',
+    sub: 'google-sub-12345'
+  });
+  assert.equal(res.ok, true);
+  assert.equal(res.user.email, 'clark@google.com');
+  assert.equal(res.user.displayName, 'Clark Sarge');
+  assert.equal(res.user.authProvider, 'google');
+  assert.equal(res.user.subscriptionTier, 'free');
+  assert.equal(res.user.maxCloudProjects, 3);
+  assert.equal(A.canExportOrDownload(), true);
+
+  // Check usage event
+  const events = A.getUsageEvents(res.user.id);
+  assert.ok(events.some(e => e.eventName === 'google_login'));
+
+  // Invalid email from Google is rejected
+  const badGoogle = A.loginWithGoogle({ email: 'bad-email' });
+  assert.equal(badGoogle.ok, false);
+  assert.match(badGoogle.error, /valid email/i);
+});
+
 test('auth: saving cloud project requires an account', () => {
   globalThis.localStorage.clear();
   const p = M.createProject('Test Project', '2026-01-01');

@@ -94,6 +94,7 @@
       email: email,
       displayName: displayName,
       subscriptionTier: 'free',
+      authProvider: 'email',
       maxCloudProjects: MAX_FREE_PROJECTS,
       createdAt: nowIso(),
       lastActiveAt: nowIso()
@@ -122,6 +123,7 @@
         email: email,
         displayName: opts.displayName || email.split('@')[0],
         subscriptionTier: 'free',
+        authProvider: 'email',
         maxCloudProjects: MAX_FREE_PROJECTS,
         createdAt: nowIso(),
         lastActiveAt: nowIso()
@@ -130,6 +132,45 @@
 
     setCurrentUser(user);
     logUsageEvent('user_login', { email: user.email });
+    return { ok: true, user: user };
+  }
+
+  function loginWithGoogle(googleProfile) {
+    googleProfile = googleProfile || {};
+    var email = sanitizeEmail(googleProfile.email);
+    if (!isValidEmail(email)) {
+      return { ok: false, error: 'A valid email from Google is required.' };
+    }
+
+    var existing = getCurrentUser();
+    var user;
+    if (existing && existing.email === email) {
+      user = existing;
+      user.lastActiveAt = nowIso();
+      user.authProvider = user.authProvider || 'google';
+      if (googleProfile.displayName && (!user.displayName || user.displayName === email.split('@')[0])) {
+        user.displayName = googleProfile.displayName;
+      }
+      if (googleProfile.avatarUrl) {
+        user.avatarUrl = googleProfile.avatarUrl;
+      }
+    } else {
+      user = {
+        id: generateUuid('usr-g'),
+        email: email,
+        displayName: googleProfile.displayName || googleProfile.name || email.split('@')[0],
+        avatarUrl: googleProfile.avatarUrl || googleProfile.picture || null,
+        googleId: googleProfile.sub || googleProfile.googleId || null,
+        subscriptionTier: 'free',
+        authProvider: 'google',
+        maxCloudProjects: MAX_FREE_PROJECTS,
+        createdAt: nowIso(),
+        lastActiveAt: nowIso()
+      };
+    }
+
+    setCurrentUser(user);
+    logUsageEvent('google_login', { email: user.email, provider: 'google' });
     return { ok: true, user: user };
   }
 
@@ -278,6 +319,7 @@
     setCurrentUser: setCurrentUser,
     createAccount: createAccount,
     login: login,
+    loginWithGoogle: loginWithGoogle,
     logout: logout,
     isValidEmail: isValidEmail,
     listUserProjects: listUserProjects,

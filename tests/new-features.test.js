@@ -34,6 +34,8 @@ test('planner page offers starter projects and transparent backup controls', () 
   assert.match(html, /btn-import-project/);
   assert.match(html, /Free tier cloud storage/);
   assert.match(html, /id="auth-modal"/);
+  assert.match(html, /id="btn-google-auth"/);
+  assert.match(html, /Continue with Google/);
   assert.match(html, /id="cloud-modal"/);
   assert.match(html, /js\/auth\.js/);
 });

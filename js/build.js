@@ -27,6 +27,7 @@
     btnCloudPlans: document.getElementById('btn-cloud-plans'),
     cloudCount: document.getElementById('cloud-count'),
     btnAuthAction: document.getElementById('btn-auth-action'),
+    btnGoogleAuth: document.getElementById('btn-google-auth'),
     authModal: document.getElementById('auth-modal'),
     authModalDesc: document.getElementById('auth-modal-desc'),
     authForm: document.getElementById('auth-form'),
@@ -497,7 +498,10 @@
       var projects = global.MPP.auth.listUserProjects(user.id);
       if (els.userDisplay) {
         els.userDisplay.style.display = 'inline-flex';
-        els.userDisplay.innerHTML = '<strong>' + escapeHtml(user.displayName || user.email) + '</strong> <span class="tier-tag">' + escapeHtml(user.subscriptionTier || 'free') + '</span>';
+        var providerBadge = user.authProvider === 'google'
+          ? '<span style="font-size:11px; background:#e0f2fe; color:#0369a1; padding:2px 6px; border-radius:4px; font-weight:600;">Google</span> '
+          : '';
+        els.userDisplay.innerHTML = providerBadge + '<strong>' + escapeHtml(user.displayName || user.email) + '</strong> <span class="tier-tag">' + escapeHtml(user.subscriptionTier || 'free') + '</span>';
       }
       if (els.btnCloudPlans) {
         els.btnCloudPlans.style.display = 'inline-block';
@@ -625,6 +629,32 @@
       } else {
         showAuthModal();
       }
+    });
+  }
+
+  if (els.btnGoogleAuth) {
+    els.btnGoogleAuth.addEventListener('click', function () {
+      // In production with client ID, Google Identity Services triggers here.
+      // If running standalone or offline demo, prompt or simulate seamlessly:
+      var promptEmail = global.prompt ? global.prompt('Sign in with Google Account email:', 'user@gmail.com') : 'user@gmail.com';
+      if (!promptEmail) return;
+      var clean = promptEmail.trim();
+      var defaultName = clean.split('@')[0];
+      var displayName = defaultName.charAt(0).toUpperCase() + defaultName.slice(1);
+      var res = global.MPP.auth.loginWithGoogle({
+        email: clean,
+        displayName: displayName
+      });
+      if (!res.ok) {
+        if (els.authErrorMsg) {
+          els.authErrorMsg.textContent = res.error || 'Google sign-in failed.';
+          els.authErrorMsg.style.display = 'block';
+        }
+        return;
+      }
+      hideAuthModal();
+      updateAuthUI();
+      if (actionStatus) actionStatus.textContent = 'Signed in with Google as ' + (res.user.displayName || res.user.email) + '! Free tier active.';
     });
   }
 

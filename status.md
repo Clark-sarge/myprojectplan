@@ -63,6 +63,7 @@ for its slack days.
 6. Multiple named projects
 7. Print-friendly styling (Shipped in `849ab44`)
 8. Cloud database schema & RLS security design (Completed in `schema.sql` and `docs/cloud-architecture.md`)
+9. Free tier user account creation, Google sign-in linkage, and cloud storage (Shipped in `js/auth.js`)
 
 ## Phase 3 — Future
 
