@@ -22,13 +22,13 @@ test('auth: visitors initially have no account and cannot export or download', (
   assert.equal(A.canExportOrDownload(), false);
 });
 
-test('auth: creating an account succeeds and sets free tier with max 3 cloud plans', () => {
+test('auth: creating an account succeeds and sets free tier with unlimited cloud plans', () => {
   globalThis.localStorage.clear();
   const res = A.createAccount({ email: 'student@pct.edu', displayName: 'Clark' });
   assert.equal(res.ok, true);
   assert.equal(res.user.email, 'student@pct.edu');
   assert.equal(res.user.subscriptionTier, 'free');
-  assert.equal(res.user.maxCloudProjects, 3);
+  assert.equal(res.user.maxCloudProjects, Infinity);
   assert.equal(A.canExportOrDownload(), true);
 
   // Verifies usage event logged
@@ -55,7 +55,7 @@ test('auth: signing in or creating account with Google links account properly', 
   assert.equal(res.user.displayName, 'Clark Sarge');
   assert.equal(res.user.authProvider, 'google');
   assert.equal(res.user.subscriptionTier, 'free');
-  assert.equal(res.user.maxCloudProjects, 3);
+  assert.equal(res.user.maxCloudProjects, Infinity);
   assert.equal(A.canExportOrDownload(), true);
 
   // Check usage event
@@ -76,7 +76,7 @@ test('auth: saving cloud project requires an account', () => {
   assert.equal(res.requireAccount, true);
 });
 
-test('auth: free tier allows saving up to 3 cloud plans and enforces quota on 4th', () => {
+test('auth: free tier allows saving unlimited cloud plans without quota restriction', () => {
   globalThis.localStorage.clear();
   const acc = A.createAccount({ email: 'user@example.com' });
   assert.equal(acc.ok, true);
@@ -89,6 +89,8 @@ test('auth: free tier allows saving up to 3 cloud plans and enforces quota on 4t
   p3.id = 'p3';
   const p4 = M.createProject('Plan 4', '2026-01-01');
   p4.id = 'p4';
+  const p5 = M.createProject('Plan 5', '2026-01-01');
+  p5.id = 'p5';
 
   const res1 = A.saveCloudProject(p1);
   assert.equal(res1.ok, true);
@@ -102,23 +104,22 @@ test('auth: free tier allows saving up to 3 cloud plans and enforces quota on 4t
   assert.equal(res3.ok, true);
   assert.equal(res3.userProjectsCount, 3);
 
-  // 4th plan should be blocked by free tier quota
+  // 4th and 5th plans should succeed without quota errors
   const res4 = A.saveCloudProject(p4);
-  assert.equal(res4.ok, false);
-  assert.equal(res4.quotaExceeded, true);
-  assert.match(res4.error, /Free tier limit reached/);
+  assert.equal(res4.ok, true);
+  assert.equal(res4.userProjectsCount, 4);
 
-  // Updating an existing plan within the 3 should succeed
+  const res5 = A.saveCloudProject(p5);
+  assert.equal(res5.ok, true);
+  assert.equal(res5.userProjectsCount, 5);
+
+  // Updating an existing plan should succeed
   p2.name = 'Plan 2 Updated';
   const updateRes = A.saveCloudProject(p2);
   assert.equal(updateRes.ok, true);
 
-  // Deleting one plan allows adding another
+  // Deleting one plan reduces count
   const delRes = A.deleteCloudProject('p1');
   assert.equal(delRes.ok, true);
-  assert.equal(delRes.remaining, 2);
-
-  const res4AfterDelete = A.saveCloudProject(p4);
-  assert.equal(res4AfterDelete.ok, true);
-  assert.equal(res4AfterDelete.userProjectsCount, 3);
+  assert.equal(delRes.remaining, 4);
 });

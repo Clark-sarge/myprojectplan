@@ -323,10 +323,12 @@
     }
   }
 
-  els.sample.addEventListener('click', function () {
-    if (state.tasks.length && !global.confirm('Replace your current tasks with the website launch sample?')) return;
-    loadTemplate('website');
-  });
+  if (els.sample) {
+    els.sample.addEventListener('click', function () {
+      if (state.tasks.length && !global.confirm('Replace your current tasks with the website launch sample?')) return;
+      loadTemplate('website');
+    });
+  }
 
   function loadTemplate(kind) {
     var project = kind === 'engineering' ? M.engineeringProject() : M.sampleProject();
@@ -470,7 +472,7 @@
     if (message && els.authModalDesc) {
       els.authModalDesc.textContent = message;
     } else if (els.authModalDesc) {
-      els.authModalDesc.textContent = 'Create a free account to save up to 3 plans to the cloud, download project files, and export CSVs.';
+      els.authModalDesc.textContent = 'Register for free to save unlimited plans to the cloud, access your projects anywhere, and export CSVs and project backups.';
     }
     if (els.authErrorMsg) els.authErrorMsg.style.display = 'none';
     els.authModal.classList.remove('hidden');
@@ -607,7 +609,7 @@
       save();
       updateAuthUI();
       renderCloudProjectsList();
-      if (actionStatus) actionStatus.textContent = 'Plan saved to your cloud account (' + res.userProjectsCount + '/' + res.maxAllowed + ').';
+      if (actionStatus) actionStatus.textContent = 'Plan saved to your cloud account (' + res.userProjectsCount + ' saved).';
     } else {
       if (res.quotaExceeded) {
         global.alert(res.error);
@@ -680,7 +682,7 @@
 
       hideAuthModal();
       updateAuthUI();
-      if (actionStatus) actionStatus.textContent = 'Welcome, ' + (res.user.displayName || res.user.email) + '! Free tier account active (up to 3 cloud plans).';
+      if (actionStatus) actionStatus.textContent = 'Welcome, ' + (res.user.displayName || res.user.email) + '! Free account active (unlimited cloud plans).';
     });
   }
 

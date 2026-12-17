@@ -4,7 +4,7 @@
   var USER_KEY = 'planbench.auth.user.v1';
   var CLOUD_PROJECTS_KEY = 'planbench.cloud.projects.v1';
   var USAGE_EVENTS_KEY = 'planbench.usage.events.v1';
-  var MAX_FREE_PROJECTS = 3;
+  var MAX_FREE_PROJECTS = Infinity;
 
   function nowIso() {
     return new Date().toISOString();
@@ -237,14 +237,14 @@
       }
     }
 
-    // If new project, check quota of 3 projects for free tier
-    if (existingIndex === -1 && userProjects.length >= user.maxCloudProjects) {
+    // If user has a numerical maxCloudProjects quota set and exceeded, enforce it
+    if (existingIndex === -1 && typeof user.maxCloudProjects === 'number' && isFinite(user.maxCloudProjects) && userProjects.length >= user.maxCloudProjects) {
       return {
         ok: false,
         quotaExceeded: true,
         maxAllowed: user.maxCloudProjects,
         currentCount: userProjects.length,
-        error: 'Free tier limit reached: you can store up to ' + user.maxCloudProjects + ' cloud plans. Delete an old plan or upgrade when Pro is available.'
+        error: 'Storage limit reached: you can store up to ' + user.maxCloudProjects + ' cloud plans. Delete an old plan to make room.'
       };
     }
 
